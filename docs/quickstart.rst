@@ -177,6 +177,24 @@ accessed from both SpecArray (`efth` variable) and SpecDataset accessors:
     @savefig many_stats.png
     plt.draw()
 
+Wave spectra from models and buoys stop at a cutoff frequency and the energy above
+it is missing from the integrated parameters. The effect is small for the wave
+height but not for the mean periods which depend on the higher frequency moments.
+:meth:`~wavespectra.SpecArray.tm01`, :meth:`~wavespectra.SpecArray.tm02`,
+:meth:`~wavespectra.SpecArray.sw` and :meth:`~wavespectra.SpecArray.momf` take a
+`tail` argument to add the contribution of a :math:`f^{-n}` tail beyond the last
+frequency, with the power `n` defined by `tail_power`. The default `tail_power=4`
+is comparable to parameters integrated by SWAN with the default physics (SWAN uses
+`n=5` with the JANSSEN, GEN1 and GEN2 physics). Arguments are passed to each
+method in :meth:`~wavespectra.SpecArray.stats` by prescribing a dictionary:
+
+.. ipython:: python
+    :okwarning:
+
+    tail = {"tail": True, "tail_power": 4}
+    dset.spec.stats({"tm01": tail, "tm02": tail}).isel(time=0).to_pandas()
+    dset.spec.stats(["tm01", "tm02"]).isel(time=0).to_pandas()
+
 
 Interpolate
 -----------

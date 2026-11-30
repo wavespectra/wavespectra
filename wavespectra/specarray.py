@@ -420,19 +420,75 @@ class SpecArray(object):
         fp.attrs.update(self._get_cf_attributes(self._my_name()))
         return fp.rename(self._my_name())
 
-    def momf(self, mom=0):
+    def momf(self, mom=0, tail=False, tail_power=4):
         """Frequency moment.
 
         Args:
             - mom (int): Moment to calculate.
+            - tail (bool): if True add the contribution of a diagnostic
+              high-frequency tail beyond the last frequency of the spectrum.
+            - tail_power (float): Power n of the :math:`f^{-n}` tail, only used
+              if `tail` is True. The default of 4 is the one used by SWAN with
+              its default physics.
 
         Returns:
-            - mf (DataArray): The mth frequency moments for each direction.
+            - mf (DataArray): The mth frequency moment of the spectra.
+
+        Note:
+            - The tail is the power law :math:`E(f)=E(f_N)(f/f_N)^{-n}` fitted to
+              the energy density at the last frequency :math:`f_N` and integrated
+              analytically from the upper edge of the last frequency bin
+              :math:`f_e=f_N+\\Delta f_N/2`, where the discrete integration ends,
+              to infinity. It adds
+              :math:`E(f_N)f_N^{m+1}(f_e/f_N)^{-p}/p` to the mth moment, with
+              :math:`p=n-1-m`.
+            - This is the approach used in SWAN to integrate output parameters
+              such as Tm01 and Tm02. The tail power in SWAN is defined by the
+              `PWTAIL` parameter which is 4 by default (physics KOMEN, WESTH and
+              ST6) and 5 with physics JANSSEN, GEN1 and GEN2; use the same value
+              in `tail_power` to compare against SWAN integrated parameters.
+            - The default `tail_power` of 4 follows the SWAN default since
+              matching the mean periods integrated by the model is the main
+              use of the tail, and it corresponds to the equilibrium range of
+              wind sea spectra. Note it differs from the :math:`f^{-5}` tail
+              assumed in :meth:`hs`, for which the tail contribution is small.
+            - The tail is added regardless of the last frequency of the spectrum
+              and it is only meaningful if that frequency is well above the peak.
+            - The moment of the tail is only finite if `tail_power > mom + 1`.
 
         """
         fp = self.freq**mom
-        mf = self.df * fp * self.oned()
-        return mf.sum(dim=attrs.FREQNAME, skipna=False).rename(f"mom{mom:0.0f}")
+        Sf = self.oned()
+        mf = (self.df * fp * Sf).sum(dim=attrs.FREQNAME, skipna=False)
+        if tail:
+            mf = mf + self._momf_tail(Sf, mom, tail_power)
+        return mf.rename(f"mom{mom:0.0f}")
+
+    def _momf_tail(self, Sf, mom, tail_power):
+        """Contribution of a high-frequency power law tail to a frequency moment.
+
+        Args:
+            - Sf (DataArray): One-dimensional frequency spectra.
+            - mom (int): Moment to calculate.
+            - tail_power (float): Power n of the f^-n tail.
+
+        Returns:
+            - mf (DataArray): The mth frequency moment of the tail integrated
+              from the upper edge of the last frequency bin to infinity.
+
+        """
+        power = tail_power - 1 - mom
+        if power <= 0:
+            raise ValueError(
+                f"The moment {mom} of a f^-{tail_power} tail is not finite, "
+                f"tail_power must be greater than {mom + 1}"
+            )
+        if self.freq.size < 2:
+            raise ValueError("Cannot fit a tail to spectra with a single frequency")
+        fmax = float(self.freq[-1])
+        fedge = fmax + 0.5 * float(self.df[-1])
+        factor = fmax ** (mom + 1) * (fedge / fmax) ** -power / power
+        return factor * Sf.isel({attrs.FREQNAME: -1}, drop=True)
 
     def momd(self, mom=0, theta=90.0):
         """Directional moment.
@@ -454,26 +510,44 @@ class SpecArray(object):
         mcos = (self.dd * self._obj * cp).sum(dim=attrs.DIRNAME, skipna=False)
         return msin, mcos
 
-    def tm01(self):
+    def tm01(self, tail=False, tail_power=4):
         """Mean absolute wave period Tm01.
 
         True average period from the 1st spectral moment.
 
+        Args:
+            - tail (bool): if True add the contribution of a diagnostic
+              high-frequency tail beyond the last frequency to the spectral
+              moments, see :meth:`momf`.
+            - tail_power (float): Power n of the :math:`f^{-n}` tail, only used
+              if `tail` is True. The default of 4 is the one used by SWAN with
+              its default physics so the result is comparable to the SWAN
+              integrated output, see :meth:`momf`.
+
         """
-        m0 = self.momf(0)
-        m1 = self.momf(1)
+        m0 = self.momf(0, tail=tail, tail_power=tail_power)
+        m1 = self.momf(1, tail=tail, tail_power=tail_power)
         tm01 = m0 / m1
         tm01.attrs.update(self._get_cf_attributes(self._my_name()))
         return tm01.rename(self._my_name())
 
-    def tm02(self):
+    def tm02(self, tail=False, tail_power=4):
         """Mean absolute wave period Tm02.
 
         Average period of zero up-crossings (Zhang, 2011).
 
+        Args:
+            - tail (bool): if True add the contribution of a diagnostic
+              high-frequency tail beyond the last frequency to the spectral
+              moments, see :meth:`momf`.
+            - tail_power (float): Power n of the :math:`f^{-n}` tail, only used
+              if `tail` is True. The default of 4 is the one used by SWAN with
+              its default physics so the result is comparable to the SWAN
+              integrated output, see :meth:`momf`.
+
         """
-        m0 = self.momf(0)
-        m2 = self.momf(2)
+        m0 = self.momf(0, tail=tail, tail_power=tail_power)
+        m2 = self.momf(2, tail=tail, tail_power=tail_power)
         tm02 = np.sqrt(m0 / m2)
         tm02.attrs.update(self._get_cf_attributes(self._my_name()))
         return tm02.rename(self._my_name())
@@ -587,18 +661,27 @@ class SpecArray(object):
         swe.attrs.update(self._get_cf_attributes(self._my_name()))
         return swe.rename(self._my_name())
 
-    def sw(self):
+    def sw(self, tail=False, tail_power=4):
         """Spectral width parameter by Longuet-Higgins (1975).
 
         Represents energy distribution over entire frequency range.
+
+        Args:
+            - tail (bool): if True add the contribution of a diagnostic
+              high-frequency tail beyond the last frequency to the spectral
+              moments, see :meth:`momf`.
+            - tail_power (float): Power n of the :math:`f^{-n}` tail, only used
+              if `tail` is True. The default of 4 is the one used by SWAN with
+              its default physics so the result is comparable to the SWAN
+              integrated output, see :meth:`momf`.
 
         Reference:
             - Longuet-Higgins (1975).
 
         """
-        m0 = self.momf(0)
-        m1 = self.momf(1)
-        m2 = self.momf(2)
+        m0 = self.momf(0, tail=tail, tail_power=tail_power)
+        m1 = self.momf(1, tail=tail, tail_power=tail_power)
+        m2 = self.momf(2, tail=tail, tail_power=tail_power)
         sw = (m0 * m2 / m1**2 - 1.0) ** 0.5
         sw.attrs.update(self._get_cf_attributes(self._my_name()))
         return sw.where(self.hs() >= 0.001).rename(self._my_name())
