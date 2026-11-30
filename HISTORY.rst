@@ -36,7 +36,7 @@ Breaking Changes
 * Support for Python 3.9 is removed, the minimum supported version is now
   Python 3.10. This was announced in 4.8.0.
 
-4.10.0 (unreleased)
+4.10.0 (2026-11-30)
 ___________________
 
 New Features
