@@ -53,8 +53,8 @@ New Features
   contribution from the unresolved range; with ``tm01(tail=True)`` and
   ``tm02(tail=True)`` they become comparable to the SWAN integrated output. The tail is
   off by default so existing results are unchanged, and the arguments can be prescribed
-  in ``spec.stats`` using the dictionary form, e.g. ``dset.spec.stats({"tm02": {"tail":
-  True}})``.
+  in ``spec.stats`` using the dictionary form, e.g.
+  ``dset.spec.stats({"tm02": {"tail": True}})``.
 
 4.9.1 (2026-11-04)
 ___________________
