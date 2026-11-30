@@ -36,6 +36,26 @@ Breaking Changes
 * Support for Python 3.9 is removed, the minimum supported version is now
   Python 3.10. This was announced in 4.8.0.
 
+4.10.0 (unreleased)
+___________________
+
+New Features
+------------
+* New ``tail`` and ``tail_power`` arguments in the frequency moment ``SpecArray.momf``
+  and in the ``tm01``, ``tm02`` and ``sw`` statistics built on it, to add the
+  contribution of a diagnostic :math:`f^{-n}` high-frequency tail beyond the last
+  frequency of the spectrum. The tail is fitted to the energy density at the last
+  frequency and integrated analytically from the upper edge of the last frequency bin,
+  as done in SWAN when integrating output parameters (SWAN uses ``n=4`` by default and
+  ``n=5`` with the JANSSEN, GEN1 and GEN2 physics). The default ``tail_power`` is 4 as
+  in SWAN. Mean periods calculated from spectra truncated at typical model cutoff
+  frequencies are biased high since the higher moments are missing a significant
+  contribution from the unresolved range; with ``tm01(tail=True)`` and
+  ``tm02(tail=True)`` they become comparable to the SWAN integrated output. The tail is
+  off by default so existing results are unchanged, and the arguments can be prescribed
+  in ``spec.stats`` using the dictionary form, e.g. ``dset.spec.stats({"tm02": {"tail":
+  True}})``.
+
 4.9.1 (2026-11-04)
 ___________________
 
