@@ -36,6 +36,24 @@ Breaking Changes
 * Support for Python 3.9 is removed, the minimum supported version is now
   Python 3.10. This was announced in 4.8.0.
 
+4.10.1 (2026-12-02)
+___________________
+
+Bug Fixes
+---------
+* ``spec.smooth`` (``wavespectra.core.utils.smooth_spec``) now returns the correct
+  spectra when the directions are not sorted in ascending order, such as the
+  descending and wrapped directions in WAVEWATCH III output. Previously the
+  spectra were sorted by direction before smoothing but the original unsorted
+  direction coordinate was assigned back onto them, so the smoothed energy ended
+  up attached to the wrong directions and the edges of circular spectra were not
+  wrapped. Spectra with ascending directions were not affected. The partitioning
+  methods in the ``spec.partition`` namespace use the same function when called
+  with ``smooth=True``, so the partitions of spectra with unsorted directions were
+  defined from the wrong smoothed spectra and are also fixed. By
+  `Chen-Yang Su <https://github.com/chenyangsu>`_
+  (`#184 <https://github.com/wavespectra/wavespectra/pull/184>`_).
+
 4.10.0 (2026-11-30)
 ___________________
 
