@@ -103,6 +103,18 @@ def freq():
     return to_coords(create_frequencies(0.03, 50, 1.1), "freq")
 
 
+def test_alpha_single_tail_bin():
+    """Alpha is fitted when only one frequency lies between 1.35fp and 2fp.
+
+    On this buoy-like grid ending at 0.48 Hz only the last bin is within the
+    tail fitting range for fp=0.35 Hz. Alpha of a Pierson-Moskowitz spectrum
+    is recovered exactly from any bin in its high-frequency tail.
+    """
+    freq = to_coords(np.round(np.arange(0.03, 0.49, 0.01), 2), "freq")
+    efth = jonswap(freq=freq, fp=0.35, alpha=0.0081, gamma=1.0)
+    assert float(efth.spec.alpha(smooth=False)) == pytest.approx(0.0081, rel=1e-3)
+
+
 def test_steepness_null_spectrum(freq):
     """A null spectrum has no steepness."""
     assert steepness(np.zeros(freq.size), freq.values) == 0.0

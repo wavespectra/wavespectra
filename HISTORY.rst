@@ -36,6 +36,12 @@ Breaking Changes
 * Support for Python 3.9 is removed, the minimum supported version is now
   Python 3.10. This was announced in 4.8.0.
 
+Bug Fixes
+---------
+* ``spec.alpha`` no longer raises ``TypeError: 'int' object is not subscriptable``
+  when exactly one frequency lies between 1.35 and 2 times the peak frequency, such
+  as wind seas peaking near the upper end of buoy frequency grids.
+
 4.10.1 (2026-12-02)
 ___________________
 
