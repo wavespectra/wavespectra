@@ -59,6 +59,28 @@ def test_smooth_spectra(dset):
     smooth_spec(ds.isel(dir=slice(None, -3)))
 
 
+def test_smooth_spectra_unsorted_dirs(dset):
+    ds = dset.isel(lon=0, lat=0, time=0, drop=True)
+    expected = smooth_spec(ds, freq_window=3, dir_window=3)
+
+    # Circular grid with unsorted directions (e.g. descending/wrapped like WW3)
+    ds_unsorted = ds.roll(dir=10, roll_coords=True).isel(dir=slice(None, None, -1))
+    smoothed = smooth_spec(ds_unsorted, freq_window=3, dir_window=3)
+    assert smoothed.dir.equals(ds_unsorted.dir)
+    xr.testing.assert_allclose(smoothed.efth, expected.efth.sel(dir=ds_unsorted.dir))
+
+    # Non-circular grid with unsorted directions
+    ds_noncirc = ds.isel(dir=slice(None, -3))
+    expected_noncirc = smooth_spec(ds_noncirc, freq_window=3, dir_window=3)
+    ds_noncirc_unsorted = ds_noncirc.isel(dir=slice(None, None, -1))
+    smoothed_noncirc = smooth_spec(ds_noncirc_unsorted, freq_window=3, dir_window=3)
+    assert smoothed_noncirc.dir.equals(ds_noncirc_unsorted.dir)
+    xr.testing.assert_allclose(
+        smoothed_noncirc.efth,
+        expected_noncirc.efth.sel(dir=ds_noncirc_unsorted.dir),
+    )
+
+
 def test_smooth_window_odd(dset):
     with pytest.raises(ValueError):
         smooth_spec(dset, freq_window=2)
