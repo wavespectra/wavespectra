@@ -36,12 +36,6 @@ Breaking Changes
 * Support for Python 3.9 is removed, the minimum supported version is now
   Python 3.10. This was announced in 4.8.0.
 
-Bug Fixes
----------
-* ``spec.alpha`` no longer raises ``TypeError: 'int' object is not subscriptable``
-  when exactly one frequency lies between 1.35 and 2 times the peak frequency, such
-  as wind seas peaking near the upper end of buoy frequency grids.
-
 4.10.1 (2026-12-02)
 ___________________
 
@@ -59,6 +53,11 @@ Bug Fixes
   defined from the wrong smoothed spectra and are also fixed. By
   `Chen-Yang Su <https://github.com/chenyangsu>`_
   (`#184 <https://github.com/wavespectra/wavespectra/pull/184>`_).
+* ``spec.alpha`` no longer raises ``TypeError: 'int' object is not subscriptable``
+  when exactly one frequency lies between 1.35 and 2 times the peak frequency, such
+  as wind seas peaking near the upper end of buoy frequency grids. By
+  `kevincommits <https://github.com/kevincommits>`_
+  (`#185 <https://github.com/wavespectra/wavespectra/pull/185>`_).
 
 4.10.0 (2026-11-30)
 ___________________
