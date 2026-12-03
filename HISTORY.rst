@@ -46,6 +46,12 @@ Bug Fixes
   silently dropped, e.g. only 8 of 10 times were written with ``ntime=4``. By
   `kevincommits <https://github.com/kevincommits>`_
   (`#186 <https://github.com/wavespectra/wavespectra/pull/186>`_).
+* ``spec.sel`` with ``method="nearest"`` or ``method="idw"`` now measures the
+  longitude distance the short way around the globe, so sites on either side of
+  the 0/360 meridian are found. Previously a site at 359 was 358 degrees away from
+  a query at 1 instead of 2, raising an error or masking the site within
+  ``tolerance``. By `kevincommits <https://github.com/kevincommits>`_
+  (`#188 <https://github.com/wavespectra/wavespectra/pull/188>`_).
 
 4.10.1 (2026-12-02)
 ___________________

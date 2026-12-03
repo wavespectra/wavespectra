@@ -208,6 +208,16 @@ class TestSelCoordinatesConventions:
         ds = dset.spec.sel(method="nearest", lons=[-9], lats=[31], tolerance=5.0)
         assert ds.lon == -10
 
+    def test_nearest_across_prime_meridian(self):
+        """Test nearest with dataset and slice on either side of the 0/360 meridian."""
+        dset = self.dset.copy(deep=True)
+        dset["lon"].values = [359, 10]
+        dset["lat"].values = [30, 30]
+        coords = Coordinates(dset, lons=[1], lats=[30])
+        assert coords.distance(1, 30) == pytest.approx([2, 9])
+        ds = dset.spec.sel(method="nearest", lons=[1], lats=[30], tolerance=5.0)
+        assert ds.lon == 359
+
     def test_nearest_dset_180_slice_360(self):
         """Test nearest with Dataset in [-180 <--> 180] and slice in [0 <--> 360]."""
         dset = self.dset.copy(deep=True)
