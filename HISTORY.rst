@@ -46,6 +46,10 @@ Bug Fixes
   silently dropped, e.g. only 8 of 10 times were written with ``ntime=4``. By
   `kevincommits <https://github.com/kevincommits>`_
   (`#186 <https://github.com/wavespectra/wavespectra/pull/186>`_).
+* ``read_octopus`` now reads every header block of the first site, so files written
+  by ``spec.to_octopus`` with ``ntime`` set are read back in full. Previously only
+  the times in the first ``ntime`` chunk were returned. By
+  `kevincommits <https://github.com/kevincommits>`_.
 
 4.10.1 (2026-12-02)
 ___________________
