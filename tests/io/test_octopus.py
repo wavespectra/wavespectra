@@ -91,3 +91,23 @@ class TestOctopus(object):
         assert content.count("CCYYMM") == ds.time.size
         last_time = ds.time.to_index()[-1]
         assert f"spec_{last_time:%Y%m%d_%Hz}" in content
+
+    @pytest.mark.parametrize("ntime", [1, 2])
+    def test_write_octopus_ntime_and_read(self, ntime):
+        ds = read_ncswan(self.ncswanfile)
+        file_all = os.path.join(self.tmp_dir, "spec_all.oct")
+        file_chunks = os.path.join(self.tmp_dir, f"spec_ntime{ntime}.oct")
+        ds.spec.to_octopus(file_all)
+        ds.spec.to_octopus(file_chunks, ntime=ntime)
+        expected = read_octopus(file_all)
+        read_back = read_octopus(file_chunks)
+        assert list(read_back.time.values) == list(ds.time.values)
+        assert read_back.efth.values == pytest.approx(expected.efth.values)
+
+    def test_read_octopus_ignores_trailing_content(self):
+        ds = read_ncswan(self.ncswanfile)
+        filename = os.path.join(self.tmp_dir, "spec_trailing.oct")
+        ds.spec.to_octopus(filename)
+        with open(filename, "a") as f:
+            f.write("exported by another tool\nend of file\n")
+        assert read_octopus(filename).time.size == ds.time.size
