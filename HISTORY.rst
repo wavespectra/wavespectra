@@ -36,6 +36,12 @@ Breaking Changes
 * Support for Python 3.9 is removed, the minimum supported version is now
   Python 3.10. This was announced in 4.8.0.
 
+Bug Fixes
+---------
+* ``spec.to_octopus`` now writes the last times of the dataset when ``ntime`` is
+  not a divisor of the number of times. Previously the remaining times were
+  silently dropped, e.g. only 8 of 10 times were written with ``ntime=4``.
+
 4.10.1 (2026-12-02)
 ___________________
 

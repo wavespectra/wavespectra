@@ -80,3 +80,14 @@ class TestOctopus(object):
         ds = read_ncswan(self.ncswanfile)
         ds = ds.isel(time=[0])
         ds.spec.to_octopus(os.path.join(self.tmp_dir, "spec_one_time.oct"))
+
+    def test_write_octopus_ntime_not_divisor_of_times(self):
+        ds = read_ncswan(self.ncswanfile)
+        assert ds.time.size == 3
+        filename = os.path.join(self.tmp_dir, "spec_ntime.oct")
+        ds.spec.to_octopus(filename, ntime=2)
+        with open(filename) as f:
+            content = f.read()
+        assert content.count("CCYYMM") == ds.time.size
+        last_time = ds.time.to_index()[-1]
+        assert f"spec_{last_time:%Y%m%d_%Hz}" in content
