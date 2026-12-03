@@ -36,11 +36,16 @@ Breaking Changes
 * Support for Python 3.9 is removed, the minimum supported version is now
   Python 3.10. This was announced in 4.8.0.
 
+4.10.2 (unreleased)
+___________________
+
 Bug Fixes
 ---------
 * ``spec.to_octopus`` now writes the last times of the dataset when ``ntime`` is
   not a divisor of the number of times. Previously the remaining times were
-  silently dropped, e.g. only 8 of 10 times were written with ``ntime=4``.
+  silently dropped, e.g. only 8 of 10 times were written with ``ntime=4``. By
+  `kevincommits <https://github.com/kevincommits>`_
+  (`#186 <https://github.com/wavespectra/wavespectra/pull/186>`_).
 
 4.10.1 (2026-12-02)
 ___________________
