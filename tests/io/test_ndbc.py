@@ -1,10 +1,13 @@
 from pathlib import Path
+import gzip
 import shutil
+import numpy as np
 import pytest
 import pandas as pd
 from tempfile import mkdtemp
 
 from wavespectra import read_ndbc, read_ndbc_ascii
+from wavespectra.input.ndbc_ascii import read_file
 
 FILES_DIR = Path(__file__).parent.parent / "sample_files/ndbc"
 NCFILE = FILES_DIR / "42098w9999.nc"
@@ -98,3 +101,36 @@ class TestNDBCASCII(object):
     def test_history_1d_no_minutes(self):
         ds = read_ndbc_ascii(FILES_DIR / "44004w2000.txt")
         assert hasattr(ds, "spec")
+
+
+def test_historical_directional_coefficients():
+    files = [FILES_DIR / f"41010{letter}2019part.txt.gz" for letter in "wdijk"]
+    spectrum = read_ndbc_ascii(files, dirs=[0.0, 90.0, 180.0, 270.0])
+    # First record at 0.0775 Hz: density 0.16, directions 63 and 15 degrees,
+    # and archived Fourier coefficients 40 and 48 (hundredths).
+    theta = np.deg2rad(spectrum.dir.values)
+    expected = 0.16 / 180 * (
+        0.5
+        + 0.40 * np.cos(theta - np.deg2rad(63))
+        + 0.48 * np.cos(2 * (theta - np.deg2rad(15)))
+    )
+    np.testing.assert_allclose(spectrum.efth.isel(time=0, freq=10), expected)
+
+
+def test_compressed_realtime_directional_coefficients(tmp_path):
+    extensions = ("data_spec", "swdir", "swdir2", "swr1", "swr2")
+    files = [FILES_DIR / f"41010.{ext}" for ext in extensions]
+    compressed = []
+    for path in files:
+        target = tmp_path / f"{path.name}.gz"
+        with path.open("rb") as source, gzip.open(target, "wb") as dest:
+            shutil.copyfileobj(source, dest)
+        compressed.append(target)
+    assert read_ndbc_ascii(compressed).identical(read_ndbc_ascii(files))
+
+
+def test_historical_hours_do_not_inherit_minutes():
+    path = FILES_DIR / "44004w2000.txt"
+    original = read_file(path)
+    shifted = original.index + pd.Timedelta(minutes=17)
+    assert read_file(path, times=shifted).index.equals(original.index)
