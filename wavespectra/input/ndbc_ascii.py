@@ -14,25 +14,24 @@ from wavespectra.core.attributes import attrs
 IPI = 1.0 / np.pi
 
 
-def read_file(filename):
+def read_file(filename, historical_scale=1.0, *, times=None):
     basename_parts = os.path.basename(filename).split(".")
-    compressed = "gzip" if basename_parts[-1] == "gz" else None
     name = basename_parts[0]
-    if compressed:
+    if basename_parts[-1] == "gz":
         f = gzip.open(filename)
     else:
         f = open(filename)
     header = f.readline()
+    if isinstance(header, bytes):
+        header = header.decode("utf-8")
     col5 = header.split()[4]
-    if isinstance(col5, bytes):
-        col5 = col5.decode("utf-8")
     if col5 == "mm":
         date_columns = {0: "year", 1: "month", 2: "day", 3: "hour", 4: "minute"}
     else:
         date_columns = {0: "year", 1: "month", 2: "day", 3: "hour"}
     # Look for header like this: #YY  MM DD hh mm Sep_Freq  < spec_1 (freq_1) spec_2 (freq_2) spec_3 (freq_3) ... >
     if header.strip()[-1] == ">":  # Realtime file
-        df = pd.read_csv(f, delimiter=r"\s+", compression=compressed, header=None)
+        df = pd.read_csv(f, delimiter=r"\s+", header=None)
         df.index = pd.to_datetime(df[date_columns.keys()].rename(columns=date_columns))
         df = df.iloc[:, list(date_columns.keys())[-1] + 1 :]
         try:
@@ -51,12 +50,24 @@ def read_file(filename):
             columns={c: freqs.get(c + 1, "Sep_Freq") for c in df.columns}, inplace=True
         )
     else:
-        f.seek(0, 0)
-        df = pd.read_csv(f, delimiter=r"\s+", header=None, skiprows=1)
-        df.index = pd.to_datetime(df[date_columns.keys()].rename(columns=date_columns))
-        cols = header.decode("utf-8") if isinstance(header, bytes) else header
-        df.columns = cols.split()
+        df = pd.read_csv(f, delimiter=r"\s+", header=None)
+        # Companion files normally have identical timestamps. Only reuse the
+        # first index if every calendar field agrees, including absent minutes.
+        if (
+            times is not None
+            and (len(date_columns) == 5 or not times.minute.any())
+            and all(
+                np.array_equal(df[col], getattr(times, key))
+                for col, key in date_columns.items()
+            )
+        ):
+            df.index = times
+        else:
+            df.index = pd.to_datetime(df[date_columns.keys()].rename(columns=date_columns))
+        df.columns = header.split()
         df = df.iloc[:, list(date_columns.keys())[-1] + 1 :]
+        if historical_scale != 1.0:
+            df = df * historical_scale
     f.close()
     df.name = name
     return df
@@ -141,10 +152,11 @@ def read_ndbc_ascii(filename, dirs=np.arange(0, 360, 10), weight_coeff: bool = F
     if len(filename) == 1:
         dirs = [0.0]
     else:
-        df_swdir = read_file(filename[1])
-        df_swdir2 = read_file(filename[2])
-        df_swr1 = read_file(filename[3])
-        df_swr2 = read_file(filename[4])
+        df_swdir = read_file(filename[1], times=times)
+        df_swdir2 = read_file(filename[2], times=times)
+        # NDBC archives R1 and R2 in hundredths; real-time files use fractions.
+        df_swr1 = read_file(filename[3], historical_scale=0.01, times=times)
+        df_swr2 = read_file(filename[4], historical_scale=0.01, times=times)
         dirs = np.array(dirs)
         specdens = construct_spectra(
             specdens,
