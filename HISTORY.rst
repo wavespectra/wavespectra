@@ -46,6 +46,11 @@ Bug Fixes
   silently dropped, e.g. only 8 of 10 times were written with ``ntime=4``. By
   `kevincommits <https://github.com/kevincommits>`_
   (`#186 <https://github.com/wavespectra/wavespectra/pull/186>`_).
+* ``read_awac`` now uses the frequency step given in the file. Previously the
+  frequencies were stretched, e.g. a file with 48 bins from 0.02 Hz in steps of
+  0.01 Hz was read with a step of 0.0102 Hz and a last frequency of 0.50 Hz
+  instead of 0.49 Hz. By `mh-masum6875 <https://github.com/mh-masum6875>`_
+  (`#190 <https://github.com/wavespectra/wavespectra/pull/190>`_).
 
 4.10.1 (2026-12-02)
 ___________________
