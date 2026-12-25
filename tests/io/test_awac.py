@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import numpy as np
 from matplotlib import pyplot as plt
 from numpy.testing import assert_allclose
 
@@ -404,3 +405,9 @@ if __name__ == "__main__":
         spectra.sel(time=t).spec.plot(cmap="viridis_r")
 
     plt.show()
+
+
+def test_awac_frequencies_file():
+    # the sample file has a start frequency of 0.02 Hz, a step of 0.01 Hz and 48 bins
+    ds = read_awac(FILES_DIR / "nortec_awac.nmea")
+    assert_allclose(ds.freq.values, 0.02 + 0.01 * np.arange(48))

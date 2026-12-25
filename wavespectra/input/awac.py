@@ -236,7 +236,7 @@ def parse_awac_nmea(lines):
             fstep = float(blocks[6])
             fn = int(blocks[7])
 
-            freq = fstart + np.linspace(start=0, stop=fn * fstep, num=fn, endpoint=True)
+            freq = fstart + fstep * np.arange(fn)
 
             break
 
