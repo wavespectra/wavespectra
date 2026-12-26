@@ -691,12 +691,16 @@ class SpecArray(object):
 
         Represents gaussian width of a swell partition.
 
+        Note:
+            - The width is the standard deviation of the frequency spectrum (Hz),
+              it does not depend on the energy of the spectrum.
+
         Reference:
             - Bunney et al. (2014).
 
         """
-        m0 = (self.hs() / 4) ** 2
-        gw = np.sqrt((m0 / (self.tm02() ** 2)) - (m0**2 / self.tm01() ** 2))
+        # Clip rounding errors that could make the variance of narrow spectra negative
+        gw = np.sqrt((1 / self.tm02() ** 2 - 1 / self.tm01() ** 2).clip(min=0))
         gw.attrs.update(self._get_cf_attributes(self._my_name()))
         return gw.rename(self._my_name())
 

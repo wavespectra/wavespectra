@@ -46,6 +46,12 @@ Bug Fixes
   silently dropped, e.g. only 8 of 10 times were written with ``ntime=4``. By
   `kevincommits <https://github.com/kevincommits>`_
   (`#186 <https://github.com/wavespectra/wavespectra/pull/186>`_).
+* ``spec.gw`` now returns the Gaussian width of the spectrum regardless of its
+  energy. Previously the width was calculated from terms with different powers of
+  the zeroth moment so it was only correct for a significant wave height of 4 m,
+  e.g. 0.044 rather than 0.01 Hz for a 2 m swell, and it could be NaN in higher
+  seas. The units attribute is also changed from ``m2s`` to ``Hz``. By
+  `c0bra05 <https://github.com/c0bra05>`_.
 
 4.10.1 (2026-12-02)
 ___________________
