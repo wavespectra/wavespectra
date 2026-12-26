@@ -88,7 +88,7 @@ ATTRS:
         units: ""
     gw:
         standard_name: sea_surface_wave_gaussian_spread
-        units: "m2s"
+        units: Hz
     tm01:
         standard_name: sea_surface_wave_mean_period_from_variance_spectral_density_first_frequency_moment
         units: s

@@ -258,7 +258,7 @@ Gaussian spectral form for swell (`Bunney et al., 2014`_):
 where :math:`m_0=\left(\frac{Hs}{4} \right)^2`, and the Gaussian width :math:`\sigma` (:meth:`~wavespectra.SpecArray.gw`) is calculated from the mean
 period :math:`T_m` (:meth:`~wavespectra.SpecArray.tm01`) and the zero-upcrossing period :math:`T_z` (:meth:`~wavespectra.SpecArray.tm02`) as
 
-:math:`\sigma=\sqrt{\frac{\displaystyle m_0}{\displaystyle T_z^2} - \frac{\displaystyle m_0^2}{\displaystyle T_m^2}}`.
+:math:`\sigma=\sqrt{\frac{\displaystyle 1}{\displaystyle T_z^2} - \frac{\displaystyle 1}{\displaystyle T_m^2}}`.
 
 The authors define a criterion for fitting a swell partition with the Gaussian
 distribution based on the ratio :math:`rt` between :math:`T_m` and :math:`T_z`:
@@ -271,19 +271,18 @@ where :math:`T_0` is the period corresponding to the lowest frequency bin.
     :okexcept:
     :okwarning:
 
-    def sigma(hs, tm, tz):
-        m0 = (hs / 4) ** 2
-        return np.sqrt((m0 / (tz ** 2)) - (m0 ** 2 / tm ** 2))
+    def sigma(tm, tz):
+        return np.sqrt(1 / tz ** 2 - 1 / tm ** 2)
 
-    dset1 = gaussian(freq=freq, hs=2, fp=1/10, gw=sigma(hs=2, tm=8.0, tz=6.5))
-    dset2 = gaussian(freq=freq, hs=2, fp=1/10, gw=sigma(hs=2, tm=8.0, tz=8.0))
+    dset1 = gaussian(freq=freq, hs=2, fp=1/10, gw=sigma(tm=8.0, tz=6.5))
+    dset2 = gaussian(freq=freq, hs=2, fp=1/10, gw=sigma(tm=8.0, tz=7.5))
 
     @suppress
     fig = plt.figure(figsize=(6, 4))
 
     t0 = 1 / float(freq[0])
     dset1.plot(label=f"rt={(8-t0)/(6.5-t0):0.2f}");
-    dset2.plot(label=f"rt={(8-t0)/(8-t0):0.2f}");
+    dset2.plot(label=f"rt={(8-t0)/(7.5-t0):0.2f}");
 
     @suppress
     plt.legend();

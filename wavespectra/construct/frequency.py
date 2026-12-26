@@ -143,7 +143,7 @@ def gaussian(freq, hs, fp, gw, **kwargs):
         - freq (DataArray): Frequency array (Hz).
         - hs (DataArray, float): Significant wave height (m).
         - fp (DataArray, float): Peak wave frequency (Hz).
-        - gw (DataArray, float): Gaussian width parameter :math:`\sigma` (m2s).
+        - gw (DataArray, float): Gaussian width parameter :math:`\sigma` (Hz).
 
     Returns:
         - efth (SpecArray): Gaussian frequency spectrum E(f) (m2s).
